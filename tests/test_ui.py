@@ -428,6 +428,87 @@ def test_trust_kept_only_when_the_model_helped_out_of_sample():
     assert noise["oos_gain_x1000"] < 0 and noise["trust"] == 0.0
 
 
+def _sim_game(p_cover=.55, p_over=.45, seed=0):
+    """A priced game as board.score_games builds it, with paired misses drawn from a normal shape."""
+    rng = np.random.default_rng(seed)
+    pairs = np.column_stack([rng.normal(0, 13, 4000), rng.normal(0, 13, 4000)])
+    g = dict(game_id="2026_15_AAA_BBB", home="SF", away="KC", home_name="49ers", away_name="Chiefs", kickoff="Sun 1:00 PM",
+             gameday="2026-12-20", model_margin=4.0, model_total=46.0, yours=False,
+             listed=dict(home_spread=-3.5, total=45.5), sim=dict(margin=4.0, total=46.0, pair_res=pairs))
+    mk = lambda p, odds, **kw: dict(B.side(p, 1 - p, odds, None, 1.0, fair=p), **kw)
+    g["moneyline"] = [mk(.4, 150, team="KC", pick="Chiefs to win"), mk(.6, -180, team="SF", pick="49ers to win")]
+    g["spread"] = [mk(1 - p_cover, -110, team="KC", line=3.5, pick="Chiefs +3.5"), mk(p_cover, -110, team="SF", line=3.5, pick="49ers -3.5")]
+    g["total"] = [mk(p_over, -110, line=45.5, pick="Over 45.5"), mk(1 - p_over, -110, line=45.5, pick="Under 45.5")]
+    return g
+
+
+def test_simulation_agrees_with_the_board_at_the_main_lines():
+    from nfl_model.ui import sim as S
+    g = _sim_game()
+    page = S.game_page(g, n=40000)
+    main = [r for r in page["alt_spreads"] if r["main"]][0]
+    assert main["home_line"] == -3.5 and abs(main["p_home"] - .55) < .01
+    assert abs([r for r in page["alt_totals"] if r["main"]][0]["p_over"] - .45) < .01
+    home = [r["p_home"] for r in page["alt_spreads"]]                   # more points to the home side -> likelier cover
+    assert all(a < b for a, b in zip(home, home[1:]))
+    over = [r["p_over"] for r in page["alt_totals"]]
+    assert all(a > b for a, b in zip(over, over[1:]))
+    for t in page["team_totals"].values():                              # the fair team-total line is close to a coin flip
+        assert abs([r for r in t["lines"] if r["main"]][0]["p_over"] - .5) < .06
+    assert abs(sum(r["p"] for r in page["margins"]) - 1) < .01 and S.game_page(g, n=40000) == page   # same every reload
+    assert abs(sum(p for _, p in page["histogram"]) - 1) < .01
+
+
+def test_sportsbook_markup_marks_value_only_and_opens_games():
+    from nfl_model.ui import sportsbook as SB
+    g = _sim_game()
+    row = SB.game_row(g, n_props=12)
+    assert "\n" not in row and "12 player props" in row and "All markets" in row
+    assert row.count("sb-odd value") == 2                     # 49ers -3.5 and the under, each 55% at -110
+    assert "pick" not in row.split("sb-foot")[0]               # no automatic favourite pick
+    g2 = _sim_game(p_cover=.5, p_over=.5)
+    assert "sb-odd value" not in SB.game_row(g2)
+    table = SB.model_vs_book(g)
+    assert "Book" in table and "Model" in table and table.count("<tr>") == 7
+    from nfl_model.ui import sim as S
+    page = S.game_page(g, n=4000)
+    for out in (SB.banner(g), SB.main_lines(g), SB.alt_lines(g, page), SB.team_totals(g, page),
+                SB.winning_margin(g, page), SB.histogram(g, page)):
+        assert "\n" not in out
+    assert "60%" in SB.banner(g)                               # the board's moneyline chance, not the simulation's
+
+
+def test_game_page_props_use_book_lines_when_there_are_any():
+    from nfl_model.ui import sportsbook as SB
+    g = _sim_game()
+    df = pd.DataFrame(dict(player_display_name=["Pat Q", "Other Guy"], position="QB", team=["SF", "DAL"],
+                           opponent_team=["KC", "NYG"], pred=[250.0, 200.0], q10=150.0, q25=200.0, q50=248.0, q75=290.0, q90=330.0))
+    mine = SB.game_players(df, g)
+    assert mine.player_display_name.tolist() == ["Pat Q"]
+    plain = SB.prop_list("qb_pass_yds", mine, [])
+    assert "Fair line" in plain and "248.5" in plain
+    bet = lambda side, p, ev: dict(stat="qb_pass_yds", player="Pat Q", side=side, line=245.5, odds=-115, p_win=p, ev=ev)
+    priced = SB.prop_list("qb_pass_yds", mine, [bet("over", .56, .04), bet("under", .44, -.1)], {("qb_pass_yds", "pat q"): "Draftkings"})
+    assert "O 245.5" in priced and "U 245.5" in priced and priced.count("sb-odd value") == 1 and "Draftkings" in priced
+    td = pd.DataFrame(dict(player_display_name=["Pat Q"], position="QB", team=["SF"], opponent_team=["KC"], p_td=[.2], fair_odds=[400]))
+    assert "+400" in SB.td_list(td, []) and "20%" in SB.td_list(td, [])
+
+
+def test_fetched_prop_lines_take_the_latest_snapshot_and_yield_to_yours():
+    import tempfile, os
+    feed = pd.DataFrame(dict(stat="rush_yds", player=["A", "A", "B", "C"], line=[50.5, 52.5, 30.5, 40.5], over_odds=-110,
+                             under_odds=-110, book="draftkings", season=[2026, 2026, 2026, 2025], week=15,
+                             fetched_at=["2026-12-17 10:00", "2026-12-20 10:00", "2026-12-17 10:00", "2026-12-20 10:00"]))
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "f.csv"); feed.to_csv(path, index=False)
+        got = lines_store.load_feed(2026, 15, sources=[os.path.join(d, "missing.csv"), path])
+    assert sorted(got.player) == ["A", "B"] and float(got[got.player == "A"].line.iloc[0]) == 52.5
+    assert lines_store.load_feed(2026, 15, sources=["no-such-file.csv"]).empty
+    saved = pd.DataFrame(dict(stat=["rush_yds"], player=["a"], line=[49.5], over_odds=[-105], under_odds=[-115]))
+    both = lines_store.with_feed(saved, got)
+    assert len(both) == 2 and float(both[both.player.str.lower() == "a"].line.iloc[0]) == 49.5
+
+
 if __name__ == "__main__":
     bad = 0
     for n, f in list(globals().items()):

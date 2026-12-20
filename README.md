@@ -29,8 +29,9 @@ It runs on your own computer, uses free public data, and needs no account or API
 
 | Tab | What it shows |
 |---|---|
-| **Home** | The best-priced bets of the week across every market. The best three come first, then the next seven. |
-| **Moneyline & Spread** | Every game: moneyline, spread and total, with the model's pick and win chance for each. |
+| **Games** | Every game laid out like a sportsbook: spread, total and moneyline buttons. Tap a game for its own page. |
+| **Game page** | One game, every market: main lines with book vs model, alt spreads and totals, team totals, winning margin, the game's player props and touchdowns, and a 20,000-game simulation of the final margin. |
+| **Best Bets** | The best-priced bets of the week across every market. The best three come first, then the next seven. |
 | **Player Props** | Passing, rushing and receiving: projection, likely range and a fair line for each player. |
 | **Touchdowns** | Each player's chance to score and the break-even odds, plus passing touchdowns. |
 | **Teasers** | This week's underdog teaser legs that have paid historically, and the price you need. |
@@ -95,27 +96,34 @@ The first start after each week's games also takes about a minute longer while t
 
 ## Using the app each week
 
-1. **Open the app before the games.** Opening it saves that week's Home list so it can be graded later.
-2. **Enter your own sportsbook's lines** (optional, and worth doing). On the Moneyline & Spread tab, open
-   "Enter your sportsbook's lines". The table starts with the listed lines. Change any number to what your
+1. **Open the app before the games.** Opening it saves that week's Best Bets list so it can be graded later.
+2. **Enter your own sportsbook's lines** (optional, and worth doing). At the bottom of the Games tab (or on a
+   game's page, for just that game), open "Enter your sportsbook's lines". The table starts with the listed lines. Change any number to what your
    sportsbook offers and press **Save lines**. A better number than the listed one shows up as extra edge.
-3. **Enter prop lines** (optional). On Player Props and Touchdowns, open "Add your sportsbook's lines" and type the
-   line and odds next to a player. Props only appear on the Home list after you do this, because there is no free
-   source of prop prices.
+3. **Prop lines.** When the scheduled job has fetched sportsbook prop lines for the week (see
+   [Hosting it for others](#hosting-it-for-others)), game pages show them automatically. You can also open "Add your
+   sportsbook's lines" on a game page, Player Props or Touchdowns and type the line and odds next to a player; your
+   line replaces the fetched one. Props reach the Best Bets list only once they have a line.
 4. **Check the Parlays and Teasers tabs.** Parlays are built only from bets that clear break-even, one leg per
    game. Teasers lists qualifying legs and the price you need.
 5. **After the games,** open the Accuracy tab, or run `python -m nfl_model track`, to see how the picks did.
 
 ## How to read the pages
 
-**The meter on Home.** The orange line is how often a bet must win to break even at that price. The dot is how
+**The meter on Best Bets.** The orange line is how often a bet must win to break even at that price. The dot is how
 often the model expects it to win. Blue past the line is edge. Grey means the bet falls short of break-even.
 
 **Odds** are American odds. `-110` means you bet 110 to win 100. `+150` means you bet 100 to win 150.
 
-**Blue boxes on Moneyline & Spread** mark the model's pick in each market. An orange **Value** chip marks any
-side whose price pays more than the model's win chance requires. On a moneyline the pick and the value can be
-different teams: the model can expect the favorite to win while the underdog's price is the better bet.
+**Odds buttons on Games and game pages** show the line, the price, and the board's chance that side wins. A
+**green** button with a VALUE tag pays more than that chance requires. Nothing is highlighted just for being the
+likelier winner: the board leans on the sportsbook for moneylines and spreads (the model has not beaten closing
+lines there), so the likelier winner is simply the book's favourite, and spreads sit near 50%. The **Book vs model**
+table on each game page shows the sportsbook's own chance, the model's raw number and the blend side by side.
+
+**Alt lines, team totals and winning margin** on a game page come from a simulation centred on the board's chances
+at the main lines, so they never disagree with them. Their prices are fair (break-even) odds: a sportsbook paying
+more is a price worth a look.
 
 **Fair line** on Player Props is the number the model sees as a coin flip. Lean over if your sportsbook's line is
 lower, under if it is higher.

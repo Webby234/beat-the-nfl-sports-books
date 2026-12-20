@@ -4,6 +4,7 @@ On your own computer they are saved under lines/ (kept outside data/, which is a
 of a real price history. On a shared host every function takes `store` (the visitor's session), so one visitor's
 numbers never change the board for anyone else and nothing is written to the shared disk."""
 from __future__ import annotations
+import os
 import pandas as pd
 from ..config import ROOT
 
@@ -72,3 +73,35 @@ def save_game_lines(season: int, week: int, edited: pd.DataFrame, listed: pd.Dat
     keep = old[~((old.season == season) & (old.week == week))]
     _write(GAME_PATH, store, "game_lines", pd.concat([keep, rows], ignore_index=True))
     return len(rows)
+
+
+# Prop lines fetched by the scheduled job (python -m nfl_model log --props, .github/workflows/log-picks.yml), which
+# commits them to the bet-log branch. A local copy (log --dir lines) is read first.
+FEED_PATH = ROOT / "lines" / "prop_lines_history.csv"
+FEED_URL = os.environ.get("NFL_BOARD_PROPS_URL",
+                          "https://raw.githubusercontent.com/Webby234/NFL_Predicitions/bet-log/prop_lines_history.csv")
+FEED_COLS = ["stat", "player", "line", "over_odds", "under_odds", "book"]
+
+
+def load_feed(season: int, week: int, sources=None) -> pd.DataFrame:
+    """This week's fetched sportsbook prop lines: the latest snapshot of each (stat, player). Empty when there are none.
+    Each snapshot only lists games that had not started, so earlier snapshots still supply Thursday's players."""
+    for src in sources or (FEED_PATH, FEED_URL):
+        try:
+            d = pd.read_csv(src)
+        except Exception:                          # no local copy, offline, or no fetch yet
+            continue
+        d = d[(d.season == season) & (d.week == week)]
+        if len(d):
+            d = d.sort_values("fetched_at").drop_duplicates(["stat", "player"], keep="last")
+            return d.reindex(columns=FEED_COLS).reset_index(drop=True)
+    return pd.DataFrame(columns=FEED_COLS)
+
+
+def with_feed(saved: pd.DataFrame, feed: pd.DataFrame) -> pd.DataFrame:
+    """Lines to price: every fetched line, except where you typed your own sportsbook's line for that player."""
+    if feed is None or feed.empty:
+        return saved
+    key = lambda d: d.stat.astype(str) + "|" + d.player.astype(str).str.lower().str.strip()
+    mine = set(key(saved)) if len(saved) else set()
+    return pd.concat([saved, feed[~key(feed).isin(mine)]], ignore_index=True)

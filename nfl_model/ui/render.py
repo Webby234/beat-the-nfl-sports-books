@@ -15,7 +15,7 @@ WINDOW = 0.08          # the meter shows break-even +/- this many points of win 
 
 CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap');
-:root{--chalk:#F3F6FB;--card:#FFFFFF;--ink:#0B1A3A;--brand:#1463D8;--brand-soft:#E5EEFC;--accent:#FF7A1A;--navy:#0A1F5C;--cyan:#19B4F0;--muted:#58677F;--rule:#DCE3EE;
+:root{--chalk:#0A0E16;--card:#121826;--card-hi:#162036;--odd:#1A2234;--ink:#E9EEF8;--brand:#3B82F6;--brand-soft:rgba(59,130,246,.14);--accent:#FF7A1A;--navy:#0A1F5C;--cyan:#3CC8FF;--green:#22C55E;--muted:#8D99B0;--rule:#243049;
 --display:'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif;--body:'Barlow','Segoe UI',system-ui,sans-serif}
 html,body,.stApp,[data-testid="stAppViewContainer"]{background:var(--chalk);color:var(--ink);font-family:var(--body)}
 [data-testid="stSidebar"],[data-testid="collapsedControl"],[data-testid="stSidebarCollapsedControl"]{display:none}
@@ -58,11 +58,11 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-edge b{font-family:var(--display);font-weight:700;font-size:1.5rem;display:block;line-height:1}
 .nb-edge span{font-size:.78rem;color:var(--muted)}
 .nb-row.short .nb-edge b{color:var(--muted)}
-.nb-meter .track{position:relative;height:14px;border-radius:3px;background:repeating-linear-gradient(90deg,#E8EDF5 0,#E8EDF5 calc(12.5% - 1px),#fff calc(12.5% - 1px),#fff 12.5%)}
+.nb-meter .track{position:relative;height:14px;border-radius:3px;background:repeating-linear-gradient(90deg,#1E2840 0,#1E2840 calc(12.5% - 1px),#121826 calc(12.5% - 1px),#121826 12.5%)}
 .nb-meter .gain{position:absolute;top:0;bottom:0;background:var(--brand);border-radius:2px}
-.nb-meter .gain.short{background:#B8C3D4}
+.nb-meter .gain.short{background:#3A465E}
 .nb-meter .need{position:absolute;top:-4px;bottom:-4px;left:50%;width:4px;margin-left:-2px;background:var(--accent);border-radius:2px}
-.nb-meter .ball{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);border:2px solid #fff}
+.nb-meter .ball{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);border:2px solid var(--chalk)}
 .nb-meter .lbl{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:5px}
 .nb-meter .lbl b{color:var(--ink);font-weight:600}
 .nb-note{color:var(--muted);font-size:.9rem;margin:16px 2px 0;max-width:78ch}
@@ -82,7 +82,7 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-opt.pick{border-color:var(--brand);background:var(--brand-soft)}
 .nb-opt.value::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--accent)}
 .nb-opt .right{display:flex;align-items:center;gap:8px}
-.nb-chip{font-size:.72rem;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--accent);color:var(--ink)}
+.nb-chip{font-size:.72rem;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--accent);color:#1A0E04}
 .nb-key{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.88rem;margin:0 0 14px}
 .nb-key span{display:inline-flex;align-items:center;gap:7px}
 .nb-key i{width:26px;height:16px;border-radius:5px;border:1px solid var(--brand);background:var(--brand-soft);display:inline-block}
@@ -98,15 +98,15 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-player b{font-weight:600;display:block;line-height:1.15}
 .nb-player span{color:var(--muted);font-size:.84rem}
 .nb-range{position:relative;height:14px;min-width:170px}
-.nb-range .w{position:absolute;top:6px;height:2px;background:#B8C3D4}
+.nb-range .w{position:absolute;top:6px;height:2px;background:#3A465E}
 .nb-range .b{position:absolute;top:3px;height:8px;border-radius:2px;background:var(--brand)}
 .nb-range .m{position:absolute;top:0;width:3px;height:14px;margin-left:-1px;background:var(--ink);border-radius:1px}
-.nb-bar{position:relative;height:10px;min-width:150px;background:#E8EDF5;border-radius:2px}
+.nb-bar{position:relative;height:10px;min-width:150px;background:#1E2840;border-radius:2px}
 .nb-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--brand);border-radius:2px}
 .nb-verdict{font-size:.88rem;white-space:nowrap}
 .nb-verdict .yes{font-weight:600;color:var(--brand)}
 .nb-verdict .no{color:var(--muted)}
-.nb-table tr.sum td{background:#F6F8FC;font-weight:600}
+.nb-table tr.sum td{background:var(--card-hi);font-weight:600}
 .nb-table td.c,.nb-table th.c{text-align:right}
 .nb-table td.plain{font-size:1rem;white-space:nowrap}
 .nb-leg{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--rule)}
@@ -124,8 +124,10 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-axis{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);font-weight:400}
 .nb-brand{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 12px;margin:-1.4rem 0 8px;border-bottom:1px solid var(--rule)}
 .nb-brand .lock{display:flex;align-items:center;gap:8px}
-.nb-brand .mark{height:54px;width:auto}
-.nb-brand .word{height:30px;width:auto}
+.nb-brand .mark{height:46px;width:46px;border-radius:50%;background:#fff;padding:3px}
+.nb-brand .word{font-family:var(--display);font-style:italic;font-weight:700;font-size:1.9rem;letter-spacing:-.01em;color:#fff}
+.nb-brand .word span{background:linear-gradient(90deg,#2F7BFF,#3CC8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nb-brand .word em{font-style:italic;color:#fff}
 .nb-brand .tag{color:var(--muted);font-size:.88rem;text-align:right;max-width:42ch}
 .nb-hero{position:relative;overflow:hidden;border-radius:20px;padding:32px 32px 24px;margin:8px 0 26px;color:#fff;background:linear-gradient(118deg,var(--navy) 0%,#0F3A9E 55%,var(--brand) 100%)}
 .nb-hero::after{content:"";position:absolute;right:-80px;top:-60px;width:460px;height:320px;transform:skewX(-24deg);pointer-events:none;background:repeating-linear-gradient(-14deg,transparent 0 16px,rgba(25,180,240,.22) 16px 18px,transparent 18px 30px,rgba(255,122,26,.18) 30px 31px)}
@@ -139,7 +141,7 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-stat span{font-size:.82rem;color:#C5D6F5}
 .nb-hero .stamp{position:relative;z-index:1;font-size:.8rem;color:#9FB6E0;margin-top:14px}
 .nb-feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.nb-fcard{background:var(--card);border:1px solid var(--rule);border-top:4px solid #B8C3D4;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(11,26,58,.05)}
+.nb-fcard{background:var(--card);border:1px solid var(--rule);border-top:4px solid #3A465E;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .nb-fcard.clears{border-top-color:var(--brand)}
 .nb-fcard .top{display:flex;justify-content:space-between;align-items:center}
 .nb-fcard .rk{font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--muted);letter-spacing:.04em}
@@ -154,7 +156,7 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-tile b{font-family:var(--display);font-size:1.3rem;font-weight:600;display:block}
 .nb-tile span{color:var(--muted);font-size:.9rem}
 .nb-foot{margin-top:44px;padding:20px 0 0;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.84rem}
-.nb-foot img{height:22px;width:auto}
+.nb-foot .word{font-family:var(--display);font-style:italic;font-weight:700;font-size:1.2rem;color:var(--ink)}
 .nb-parlay{background:var(--card);border:1px solid var(--rule);border-radius:16px;margin:0 0 14px;overflow:hidden}
 .nb-parlay.clears{border-left:4px solid var(--brand)}
 .nb-ph{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;background:var(--brand-soft);border-bottom:1px solid var(--rule)}
@@ -443,7 +445,7 @@ def asset_uri(name: str) -> str:
 
 def brand_bar() -> str:
     return _one_line(f'''<div class="nb"><div class="nb-brand"><div class="lock"><img class="mark" src="{asset_uri('logo_mark.webp')}" alt="">
-<img class="word" src="{asset_uri('logo_word.webp')}" alt="{BRAND}"></div><div class="tag">{escape(TAGLINE)}</div></div></div>''')
+<span class="word" aria-label="{BRAND}">Deep<span>Route</span> <em>AI</em></span></div><div class="tag">{escape(TAGLINE)}</div></div></div>''')
 
 
 def hero(kicker: str, title: str, accent: str, sub: str, stats: list[tuple[str, str]], stamp: str = "") -> str:
@@ -486,7 +488,7 @@ def explore(tiles: list[tuple[str, str]]) -> str:
 
 
 def footer() -> str:
-    return _one_line(f'''<div class="nb"><div class="nb-foot"><img src="{asset_uri('logo_word.webp')}" alt="{BRAND}">
+    return _one_line(f'''<div class="nb"><div class="nb-foot"><span class="word">{BRAND}</span>
 <span>Model estimates, not guarantees. Bet only what you can afford to lose. Must be 21+. Problem gambling? Call 1-800-GAMBLER.</span></div></div>''')
 
 

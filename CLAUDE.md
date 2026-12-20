@@ -1,7 +1,9 @@
 # NFL Betting Board
 
 Python 3.11 + pandas / scikit-learn / Streamlit. Predicts NFL games and player props from free nflverse data and
-compares them with sportsbook lines. Streamlit entry point: `model.py`. CLI: `python -m nfl_model <command>`.
+compares them with sportsbook lines. Streamlit entry point: `model.py` (sportsbook layout: Games lobby -> game page
+via `?game=<game_id>`; markup in `ui/render.py` + `ui/sportsbook.py`, game simulation in `ui/sim.py`).
+CLI: `python -m nfl_model <command>`.
 
 ## Commands
 - All tests: `python -m nfl_model test` (custom runner; pytest is NOT installed). One module: `python -m tests.test_ui`.
@@ -33,6 +35,11 @@ compares them with sportsbook lines. Streamlit entry point: `model.py`. CLI: `py
   >=1 pt off the line returned +9.4% (CI +1.6 to +17.1) with 0.56 pts CLV, vs +6.0% / 0.23 without weather. Real
   Open-Meteo forecasts (previous-runs API, only from 2024) on 2024-26: totals MSE -0.97 (z -1.56), no CLV gain.
   Not adopted; Open-Meteo keeps the archive, so re-run when 2026-27 add games.
+- Tested 2026-12-20, none adopted: recent home-field advantage (league home margin, prior 2 seasons; win prob
+  z -0.3/-0.2, margin MSE *worse* z +2.6); market power ratings fitted to earlier closing spreads (z 0.0/+0.2);
+  stacking the book's ML with the no-market QB model (vs book +0.0026, z +1.7); key-number-aware score
+  distribution (resampling past games with similar lines) for alt-line cover chances: worse than the ridge-residual
+  method for spreads and totals at most offsets. So `ui/sim.py` uses paired ridge residuals.
 - The market prices QB changes ~fully (lines_move_attribution: 99%), so backup-QB ratings are low value for betting.
 - Bet tracking (`ui/tracker.py`) logs CLV and the inputs prop trust needs (`calibrate.prop_trust`, >=300 props).
   The hosted app writes nothing; `.github/workflows/log-picks.yml` runs `python -m nfl_model log` Wed + Sun and

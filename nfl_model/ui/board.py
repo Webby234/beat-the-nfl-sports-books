@@ -86,7 +86,7 @@ def _outcome_samples(df: pd.DataFrame, up: pd.DataFrame, target: str, feats: lis
     done = df[(df.game_type == "REG") & df.home_score.notna() & (df.season >= TRAIN_START)].dropna(subset=[target, line])
     cols = feats + [line]
     m = L.ridge().fit(done[cols], done[target])
-    resid = (done[target] - m.predict(done[cols])).values
+    resid = pd.Series(done[target].values - m.predict(done[cols]), index=done.game_id.values)   # by game, to pair up
     pred = m.predict(up[cols])
     return pred, resid
 
@@ -116,10 +116,14 @@ def score_games(df: pd.DataFrame, up: pd.DataFrame) -> list[dict]:
     upp = L.prep(scored)
     sp_pred, sp_res = _outcome_samples(full, upp, "result", L.MARGIN_FEATS, "spread_line")
     has_tot = upp.total_line.notna().values
-    tt_pred = np.full(len(upp), np.nan); tt_res = np.array([0.0])
+    tt_pred = np.full(len(upp), np.nan); tt_res = pd.Series([0.0])
     if has_tot.any():
         p, tt_res = _outcome_samples(full, upp[has_tot], "total", L.TOTAL_FEATS, "total_line")
         tt_pred[has_tot] = p
+    # the same past game's margin and total misses, side by side, for the game page's score simulation (ui/sim.py)
+    pair = pd.concat([sp_res, tt_res], axis=1, join="inner").to_numpy() if has_tot.any() else \
+        np.column_stack([sp_res.values, np.zeros(len(sp_res))])
+    sp_res, tt_res = sp_res.to_numpy(), tt_res.to_numpy()
     games = []
     for i, g in enumerate(upp.itertuples(index=False)):
         home, away = g.home_team, g.away_team
@@ -129,7 +133,7 @@ def score_games(df: pd.DataFrame, up: pd.DataFrame) -> list[dict]:
                       total=float(g.total_line) if has_tot[i] else np.nan, over_odds=g.over_odds, under_odds=g.under_odds)
         listed = {k: (clean_odds(v) if k.endswith(("_ml", "_odds")) else v) for k, v in listed.items()}
         sim = dict(p_home=float(g.p_home), margin=float(sp_pred[i]), margin_res=sp_res,
-                   total=float(tt_pred[i]), total_res=tt_res)
+                   total=float(tt_pred[i]), total_res=tt_res, pair_res=pair)
         game = dict(base, home=home, away=away, home_name=nick(home), away_name=nick(away),
                     season=int(g.season), week=int(g.week), gameday=str(g.gameday), listed=listed, sim=sim,
                     yours=False, model_margin=float(sp_pred[i]), model_total=float(tt_pred[i]))
