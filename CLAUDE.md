@@ -8,6 +8,8 @@ CLI: `python -m nfl_model <command>`.
 ## Commands
 - All tests: `python -m nfl_model test` (custom runner; pytest is NOT installed). One module: `python -m tests.test_ui`.
   `tests.test_no_leakage` takes ~30s; the others ~1s.
+- Phone layout: after a `ui/` markup or CSS change, start the app with `NFL_BOARD_HOSTED=1` on port 8502 and run
+  `python -m tests.ui_audit` (real Chrome, every page at six widths, ~1.5 min; `--shots DIR` saves screenshots).
 - Reports: `python -m nfl_model backtest | bets | ablation | lines | props`, then `python -m nfl_model.ui.calibrate`.
 - Data is cached in `data/` (git-ignored) and refreshed as games finish.
 

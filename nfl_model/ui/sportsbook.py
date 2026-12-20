@@ -26,7 +26,7 @@ BOOK_CSS = """
 .sb-game{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px 14px 10px;transition:border-color .15s,background .15s}
 .sb-grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,104px);gap:8px;align-items:center}
 .sb-head{font-size:.74rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-.sb-head span{text-align:center}
+.sb-head span{text-align:center;white-space:nowrap}
 .sb-head .t{text-align:left;color:var(--ink);text-transform:none;letter-spacing:0;font-size:.85rem;font-weight:500}
 .sb-grid + .sb-grid{margin-top:6px}
 .sb-team{display:flex;align-items:center;gap:10px;min-width:0}
@@ -50,7 +50,7 @@ BOOK_CSS = """
 [class*="st-key-gm_"] .stButton,[class*="st-key-gm_"] .stButton button{width:100% !important;height:100% !important;opacity:0;cursor:pointer}
 .sb-banner{position:relative;overflow:hidden;border-radius:18px;padding:22px 24px 18px;margin:6px 0 18px;background:linear-gradient(118deg,#0A1A44 0%,#0F2F80 55%,#1653C9 100%);border:1px solid rgba(255,255,255,.08)}
 .sb-banner::after{content:"";position:absolute;right:-90px;top:-70px;width:420px;height:300px;transform:skewX(-24deg);pointer-events:none;background:repeating-linear-gradient(-14deg,transparent 0 16px,rgba(25,180,240,.18) 16px 18px,transparent 18px 30px,rgba(255,122,26,.14) 30px 31px)}
-.sb-bgrid{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.sb-bgrid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
 .sb-bteam{display:flex;align-items:center;gap:14px;min-width:0}
 .sb-bteam.home{flex-direction:row-reverse;text-align:right}
 .sb-bteam img{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
@@ -68,13 +68,14 @@ BOOK_CSS = """
 .sb-lead{color:var(--muted);margin:0 0 12px;font-size:.92rem;max-width:78ch}
 .sb-panel{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px 14px}
 .sb-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.sb-t{width:100%;border-collapse:collapse;font-size:.92rem;border:0;margin:0}
-.sb-t th,.sb-t td{border-left:0 !important;border-right:0 !important;background:transparent}
-.sb-t th{font-size:.74rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:6px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
-.sb-t th:first-child,.sb-t td:first-child{text-align:left}
+.sb-t{font-size:.92rem}
+.sb .sb-t{width:100%;border-collapse:separate;border-spacing:0;border:0;margin:0}
+.sb .sb-t th,.sb .sb-t td{border-left:0;border-right:0;border-bottom:0}
+.sb .sb-t th{border-top:0}
+.sb-t th{font-size:.74rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:6px 8px;white-space:nowrap}
+.sb-t th:first-child,.sb-t td:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--card)}
 .sb-t td{padding:8px;border-top:1px solid var(--rule);text-align:right;white-space:nowrap}
-.sb-t tr:first-child td{border-top:0}
-.sb-t tr.main td{background:var(--brand-soft);font-weight:600}
+.sb-t tr.main td{background:linear-gradient(var(--brand-soft),var(--brand-soft)),var(--card);font-weight:600}
 .sb-t .pos{color:var(--green);font-weight:600}
 .sb-t .neg{color:var(--muted)}
 .sb-t .big{font-family:var(--display);font-weight:600;font-size:1.15rem}
@@ -83,7 +84,8 @@ BOOK_CSS = """
 .sb-prop.td{grid-template-columns:minmax(0,1fr) 92px 112px}
 .sb-pl{display:flex;align-items:center;gap:10px;min-width:0}
 .sb-pl img{width:26px;height:26px;object-fit:contain;flex:none}
-.sb-pl b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-pl>div,.sb-bteam>div{min-width:0}
+.sb-pl b{display:block;font-weight:600;line-height:1.15}
 .sb-pl span{color:var(--muted);font-size:.8rem}
 .sb-proj{text-align:center}
 .sb-proj b{display:block;font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:1}
@@ -97,18 +99,35 @@ BOOK_CSS = """
 .sb-hist svg{width:100%;height:auto;display:block}
 .sb-key{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.84rem;margin:6px 0 2px}
 .sb-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.sb-note{color:var(--muted);font-size:.86rem;margin:10px 2px 0;max-width:80ch}
+.sb .sb-note{color:var(--muted);font-size:.86rem;margin:10px 2px 0;max-width:80ch}
 .sb-note b{color:var(--ink)}
 .sb-empty{color:var(--muted);padding:14px 4px}
+@media (max-width:1000px){.sb-two.alt{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
-.sb-grid{grid-template-columns:minmax(0,1fr) repeat(3,64px);gap:5px}
-.sb-odd .l{font-size:.8rem}.sb-odd .p{font-size:.98rem}.sb-odd .m{display:none}
-.sb-team b{font-size:1.1rem}.sb-team small{display:none}.sb-team img{width:24px;height:24px}
-.sb-bteam img{width:40px;height:40px}.sb-bteam b{font-size:1.3rem}.sb-bteam strong{font-size:1.7rem}
-.sb-two,.sb-bands{grid-template-columns:1fr}
-.sb-prop{grid-template-columns:minmax(0,1fr) 64px 86px 86px}
-.sb-prop.td{grid-template-columns:minmax(0,1fr) 64px 96px}
+.sb-game{padding:10px 12px}
+.sb-grid{grid-template-columns:minmax(0,1fr) repeat(3,58px);gap:4px}
+.sb-head{font-size:.7rem;letter-spacing:0;text-transform:none}.sb-head .t{font-size:.8rem}
+.sb-odd .l{font-size:.8rem}.sb-odd .p{font-size:.98rem}.sb-odd.value{padding-top:9px}
+.sb-team{gap:6px}.sb-team b{font-size:1.05rem}.sb-team small{display:none}.sb-team img{width:24px;height:24px}
+.sb-foot{flex-wrap:wrap;gap:2px 12px}
+.sb-banner{padding:18px 14px 14px}
+.sb-bteam,.sb-bteam.home{flex-direction:column;text-align:center;gap:6px}
+.sb-bteam img{width:44px;height:44px}.sb-bteam b{font-size:1.25rem}.sb-bteam strong{font-size:2.2rem;line-height:1}
+.sb-two,.sb-bands{grid-template-columns:minmax(0,1fr)}
+.sb-t{font-size:.88rem}.sb-t th,.sb-t td{padding-left:6px;padding-right:6px}.sb-t th{letter-spacing:0}
+.alt .sb-t th,.alt .sb-t td{padding-left:4px;padding-right:4px}.alt .sb-t th{font-size:.7rem}
+.sb-prop{grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0}
+.sb-prop .sb-pl{grid-column:span 3}.sb-prop .sb-odd{grid-column:span 2}.sb-prop .sb-fair{grid-column:1 / -1}
+.sb-prop.td{grid-template-columns:minmax(0,1fr) 56px 92px;padding:8px 0}
+.sb-prop.td .sb-pl,.sb-prop.td .sb-odd{grid-column:auto}
+.sb-hist text{font-size:21px}
 .sb-top h1{font-size:2rem}
+}
+@media (max-width:345px){
+.sb-grid{grid-template-columns:minmax(0,1fr) repeat(3,54px);gap:3px}
+.sb-team img{display:none}.sb-team b{font-size:1rem}.sb-head{font-size:.66rem}
+.sb-wp .lbl{font-size:.7rem}
+.sb-prop.td{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-prop.td .sb-pl{grid-column:1 / -1}
 }
 """
 
@@ -226,17 +245,17 @@ def model_vs_book(g: dict) -> str:
                         f'{_edge_cell(b)}</tr>')
     head = ("<tr><th>Bet</th><th>Price</th><th>Need</th><th>Book</th><th>Model</th><th>Board</th><th>Edge</th></tr>")
     trust = ", ".join(f"{k.lower()} {round(100 * v)}%" for k, v in TRUST.items() if k != "prop")
-    return _one_line(f'''<div class="sb"><div class="sb-panel" style="overflow-x:auto"><table class="sb-t"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>
+    return _one_line(f'''<div class="sb"><div class="sb-panel"><div class="sb-scroll"><table class="sb-t"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div></div>
 <p class="sb-note"><b>Book</b> is the sportsbook's chance with its cut removed. <b>Model</b> is DeepRoute's own number. <b>Board</b> blends them by how much of the model's disagreement has held up on seasons it never saw ({trust} model). Moneylines and spreads sit on the book because the model has not beaten closing lines there, which is why they look like coin flips.</p></div>''')
 
 
 def alt_spread_table(g: dict, rows: list[dict]) -> str:
     body = "".join(
-        f'<tr class="{"main" if r["main"] else ""}"><td>{escape(g["home_name"])} {_num(r["home_line"])}</td><td>{pct(r["p_home"])}</td>'
-        f'<td class="big">{fmt_odds(r["fair_home"])}</td><td>{escape(g["away_name"])} {_num(-r["home_line"])}</td>'
+        f'<tr class="{"main" if r["main"] else ""}"><td>{_num(r["home_line"])}</td><td>{pct(r["p_home"])}</td>'
+        f'<td class="big">{fmt_odds(r["fair_home"])}</td><td>{_num(-r["home_line"])}</td>'
         f'<td>{pct(r["p_away"])}</td><td class="big">{fmt_odds(r["fair_away"])}</td></tr>' for r in rows)
-    return (f'<div class="sb-panel"><table class="sb-t"><thead><tr><th>Home</th><th>Chance</th><th>Fair</th><th>Away</th>'
-            f'<th>Chance</th><th>Fair</th></tr></thead><tbody>{body}</tbody></table></div>')
+    return (f'<div class="sb-panel"><div class="sb-scroll"><table class="sb-t"><thead><tr><th>{escape(g["home_name"])}</th><th>Chance</th><th>Fair</th><th>{escape(g["away_name"])}</th>'
+            f'<th>Chance</th><th>Fair</th></tr></thead><tbody>{body}</tbody></table></div></div>')
 
 
 def alt_total_table(rows: list[dict]) -> str:
@@ -245,12 +264,12 @@ def alt_total_table(rows: list[dict]) -> str:
     body = "".join(
         f'<tr class="{"main" if r["main"] else ""}"><td>{r["line"]:g}</td><td>{pct(r["p_over"])}</td><td class="big">{fmt_odds(r["fair_over"])}</td>'
         f'<td>{pct(r["p_under"])}</td><td class="big">{fmt_odds(r["fair_under"])}</td></tr>' for r in rows)
-    return (f'<div class="sb-panel"><table class="sb-t"><thead><tr><th>Total</th><th>Over</th><th>Fair</th><th>Under</th>'
-            f'<th>Fair</th></tr></thead><tbody>{body}</tbody></table></div>')
+    return (f'<div class="sb-panel"><div class="sb-scroll"><table class="sb-t"><thead><tr><th>Total</th><th>Over</th><th>Fair</th><th>Under</th>'
+            f'<th>Fair</th></tr></thead><tbody>{body}</tbody></table></div></div>')
 
 
 def alt_lines(g: dict, page: dict) -> str:
-    return _one_line(f'<div class="sb"><div class="sb-two">{alt_spread_table(g, page["alt_spreads"])}'
+    return _one_line(f'<div class="sb"><div class="sb-two alt">{alt_spread_table(g, page["alt_spreads"])}'
                      f'{alt_total_table(page["alt_totals"])}</div></div>')
 
 
@@ -263,8 +282,8 @@ def team_totals(g: dict, page: dict) -> str:
                        for r in t["lines"])
         name = g[f"{side}_name"]
         cards.append(f'<div class="sb-panel"><div class="sb-pl" style="margin-bottom:6px">{logo(g[side], "")}<div><b>{escape(name)}</b>'
-                     f'<span>averages {t["mean"]:.1f} points in the simulation</span></div></div><table class="sb-t"><thead><tr><th>Line</th>'
-                     f'<th>Over</th><th>Over fair</th><th>Under fair</th></tr></thead><tbody>{body}</tbody></table></div>')
+                     f'<span>averages {t["mean"]:.1f} points in the simulation</span></div></div><div class="sb-scroll"><table class="sb-t"><thead><tr><th>Line</th>'
+                     f'<th>Over</th><th>Over fair</th><th>Under fair</th></tr></thead><tbody>{body}</tbody></table></div></div>')
     return _one_line(f'<div class="sb"><div class="sb-two">{"".join(cards)}</div></div>')
 
 

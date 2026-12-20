@@ -41,6 +41,8 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-stamp{color:var(--muted);font-size:.85rem}
 .nb-h2{font-family:var(--display);font-weight:600;font-size:1.7rem;margin:26px 0 4px}
 .nb-lead{color:var(--muted);margin:0 0 14px;max-width:70ch}
+[data-testid="stMarkdownContainer"]:has(.nb-panel,.sb-panel,.sb-game,.sb-bands){margin-bottom:0}
+.nb-scroll,.sb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(to left,var(--card) 40%,transparent) right/56px 100% no-repeat local,linear-gradient(to left,rgba(60,200,255,.28),transparent) right/20px 100% no-repeat scroll}
 .nb-panel{background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
 .nb-row{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 78px 230px 70px;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--rule)}
 .nb-row:first-child{border-top:0}
@@ -65,7 +67,7 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-meter .ball{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);border:2px solid var(--chalk)}
 .nb-meter .lbl{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:5px}
 .nb-meter .lbl b{color:var(--ink);font-weight:600}
-.nb-note{color:var(--muted);font-size:.9rem;margin:16px 2px 0;max-width:78ch}
+.nb .nb-note{color:var(--muted);font-size:.9rem;margin:16px 2px 0;max-width:78ch}
 .nb-note b{color:var(--ink);font-weight:600}
 .nb-empty{padding:28px 22px;color:var(--muted)}
 .nb-game{background:var(--card);border:1px solid var(--rule);border-radius:14px;margin:0 0 14px;padding:16px 18px 14px}
@@ -87,10 +89,12 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-key span{display:inline-flex;align-items:center;gap:7px}
 .nb-key i{width:26px;height:16px;border-radius:5px;border:1px solid var(--brand);background:var(--brand-soft);display:inline-block}
 .nb-gfoot{color:var(--muted);font-size:.88rem;margin-top:6px}
-.nb-table{width:100%;border-collapse:collapse}
-.nb-table th{font-size:.8rem;font-weight:600;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.nb .nb-table{width:100%;border-collapse:separate;border-spacing:0;border:0;margin:0}
+.nb .nb-table th,.nb .nb-table td{border-left:0;border-right:0;border-bottom:0}
+.nb .nb-table th:first-child,.nb .nb-table td:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
+.nb .nb-table tr.sum td:first-child{background:var(--card-hi)}
+.nb-table th{font-size:.8rem;font-weight:600;color:var(--muted);text-align:left;padding:10px 14px;border-top:0;white-space:nowrap}
 .nb-table td{padding:11px 14px;border-top:1px solid var(--rule);vertical-align:middle}
-.nb-table tr:first-child td{border-top:0}
 .nb-table .num{font-family:var(--display);font-weight:600;font-size:1.35rem;white-space:nowrap}
 .nb-table .r{text-align:right}
 .nb-player{display:flex;align-items:center;gap:10px}
@@ -137,7 +141,7 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-hero .s{position:relative;z-index:1;color:#D6E4FF;max-width:62ch;margin:0 0 22px;font-size:1.05rem}
 .nb-stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .nb-stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px}
-.nb-stat b{font-family:var(--display);font-size:1.9rem;font-weight:700;display:block;line-height:1.05;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-stat b{font-family:var(--display);font-size:1.9rem;font-weight:700;display:block;line-height:1.05;color:#fff}
 .nb-stat span{font-size:.82rem;color:#C5D6F5}
 .nb-hero .stamp{position:relative;z-index:1;font-size:.8rem;color:#9FB6E0;margin-top:14px}
 .nb-feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -169,11 +173,14 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-leg .price{text-align:right;white-space:nowrap}
 .nb-leg .price b{font-family:var(--display);font-weight:600;font-size:1.3rem;display:block;line-height:1}
 .nb-leg .price span{font-size:.8rem;color:var(--muted)}
+@media (max-width:900px){.nb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
+.stTabs [data-baseweb="tab-list"]{gap:22px;padding-right:28px}
+.stTabs [data-baseweb="tab"]{scroll-margin-right:28px}
 .nb-brand .tag{display:none}
 .nb-hero{padding:24px 20px 20px}
 .nb-hero .h{font-size:2.5rem}
-.nb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nb-stat b{font-size:1.55rem}
 .nb-feat,.nb-explore{grid-template-columns:1fr}
 .nb-pn{gap:14px}
 .nb-week{font-size:2.6rem}
@@ -185,6 +192,7 @@ header[data-testid="stHeader"]{background:transparent}
 .nb-logo{width:32px;height:32px}
 .nb-mk{grid-template-columns:1fr}
 .nb-table th.hide,.nb-table td.hide{display:none}
+.nb-table th{white-space:normal;vertical-align:bottom;padding:9px 10px;min-width:84px}.nb-player{min-width:146px}.nb-table td{padding:10px}.nb-table .num{font-size:1.2rem}
 }
 """
 
@@ -327,8 +335,14 @@ def _book_col(bets: list[dict]):
         by_player.setdefault(b["player"], []).append(b)
     if not by_player:
         return "", lambda name: ""
-    return ('<th class="hide">Your sportsbook</th>',
-            lambda name: f'<td class="nb-verdict hide">{_verdict(by_player.get(name, []))}</td>')
+    return ('<th>Your sportsbook</th>',
+            lambda name: f'<td class="nb-verdict">{_verdict(by_player.get(name, []))}</td>')
+
+
+def _table(head: str, rows: list[str]) -> str:
+    """Every table sits in its own sideways scroller (first column pinned), so a narrow screen can reach all of it."""
+    return (f'<div class="nb"><div class="nb-panel"><div class="nb-scroll"><table class="nb-table"><thead>{head}</thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div></div></div>')
 
 
 def yards_table(df: pd.DataFrame, bets: list[dict], unit: str = "yards") -> str:
@@ -351,7 +365,7 @@ def yards_table(df: pd.DataFrame, bets: list[dict], unit: str = "yards") -> str:
     axis = f'<div class="nb-axis"><span>{lo:.0f}</span><span>Likely range</span><span>{hi:.0f} {unit}</span></div>'
     head = (f'<tr><th>Player</th><th class="r">Projection</th><th class="hide">{axis}</th>'
             f'<th class="r">Fair line</th>{book_th}</tr>')
-    return f'<div class="nb"><div class="nb-panel"><table class="nb-table"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div></div>'
+    return _table(head, rows)
 
 
 def count_table(df: pd.DataFrame, bets: list[dict], noun: str) -> str:
@@ -366,7 +380,7 @@ def count_table(df: pd.DataFrame, bets: list[dict], noun: str) -> str:
                     f'<td class="num r">{pct(r.p_over)}</td><td class="hide">{bar}</td>{book_td(r.player_display_name)}</tr>')
     head = (f'<tr><th>Player</th><th class="r">Projected {escape(noun)}</th><th class="r">Line</th>'
             f'<th class="r">Chance to go over</th><th class="hide"></th>{book_th}</tr>')
-    return f'<div class="nb"><div class="nb-panel"><table class="nb-table"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div></div>'
+    return _table(head, rows)
 
 
 def td_table(df: pd.DataFrame, bets: list[dict]) -> str:
@@ -381,7 +395,7 @@ def td_table(df: pd.DataFrame, bets: list[dict]) -> str:
                     f'{book_td(r.player_display_name)}</tr>')
     head = ('<tr><th>Player</th><th class="r">Chance to score</th><th class="hide"></th>'
             f'<th class="r">Fair price</th>{book_th}</tr>')
-    return f'<div class="nb"><div class="nb-panel"><table class="nb-table"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div></div>'
+    return _table(head, rows)
 
 
 def simple_table(df: pd.DataFrame) -> str:
@@ -394,7 +408,7 @@ def simple_table(df: pd.DataFrame) -> str:
         cls = "" if str(row[0]).startswith("Week") else ' class="sum"'
         cells = "".join(f'<td class="{"plain" if i == 0 else "num c"}">{escape(str(v))}</td>' for i, v in enumerate(row))
         rows.append(f"<tr{cls}>{cells}</tr>")
-    return f'<div class="nb"><div class="nb-panel"><table class="nb-table"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div></div>'
+    return _table(f"<tr>{head}</tr>", rows)
 
 
 def teaser_facts(t: dict) -> str:

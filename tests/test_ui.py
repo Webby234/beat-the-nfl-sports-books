@@ -478,6 +478,15 @@ def test_sportsbook_markup_marks_value_only_and_opens_games():
     assert "60%" in SB.banner(g)                               # the board's moneyline chance, not the simulation's
 
 
+def test_every_table_can_scroll_sideways_on_a_phone():
+    """Panels clip what overflows, so a table outside a scroller loses its right-hand columns on a narrow screen."""
+    from nfl_model.ui import render as R, sim as S, sportsbook as SB
+    g = _sim_game(); page = S.game_page(g, n=4000)
+    plain = R.simple_table(pd.DataFrame({"": ["Week 1", "This season"], "Record": ["1-0", "1-0"]}))
+    for out, n in ((plain, 1), (SB.model_vs_book(g), 1), (SB.alt_lines(g, page), 2), (SB.team_totals(g, page), 2)):
+        assert out.count("<table") == n and out.count('-scroll"><table') == n and out.count("<div") == out.count("</div>")
+
+
 def test_game_page_props_use_book_lines_when_there_are_any():
     from nfl_model.ui import sportsbook as SB
     g = _sim_game()
