@@ -316,9 +316,10 @@ minutes when the data has to be downloaded first.
 
 - **No proven edge.** Nothing in the app has been shown to beat sportsbooks to the usual statistical standard.
 - **One source of lines.** Listed lines come from one free source, not from your sportsbook. Enter your own to compare.
-- **No prop prices.** There is no free history of prop lines, so props are tested on outcomes, not on profit. The
-  GitHub Action starts collecting them (with a free Odds API key). After about 300 settled props,
-  `python -m nfl_model.ui.calibrate` measures prop trust on real prices.
+- **Props do not beat the sportsbook.** The GitHub Action has collected real DraftKings prop prices since 2026 week 6.
+  On about 1,500 settled props, the model's disagreements with those lines lost (bets on its side returned about
+  -10%), so `python -m nfl_model.ui.calibrate` sets prop trust to 0: the board shows the sportsbook's own chance for
+  props, and the projections are for reference. Rerun it as more weeks settle.
 - **Who is playing.** Player lists come from recent games. Check injury reports and inactives yourself.
 - **Regular season only.** Playoff games are not covered.
 - **No live odds feed in the app.** Code for the optional feed (`nfl_model/betting/live_odds.py`,

@@ -23,7 +23,7 @@ CLI: `python -m nfl_model <command>`.
   "How accurate is it" table must match them (use `/refresh-reports`).
 - **Trust** (`ui/board.py` `TRUST`) = how far the board believes the model over the book. Set from
   `python -m nfl_model.ui.calibrate`, which measures it walk-forward; a market keeps trust only if blending beat
-  the book out of sample (currently Moneyline 0, Spread 0, Total 0.56).
+  the book out of sample (currently Moneyline 0, Spread 0, Total 0.54, props 0 from the bet-log prices).
 
 ## Findings so far (2026-10)
 - The game models trail the closing moneyline by ~0.015 log-loss; standard tweaks (EWMA reset, opponent
@@ -40,6 +40,13 @@ CLI: `python -m nfl_model <command>`.
   stacking the book's ML with the no-market QB model (vs book +0.0026, z +1.7); key-number-aware score
   distribution (resampling past games with similar lines) for alt-line cover chances: worse than the ridge-residual
   method for spreads and totals at most offsets. So `ui/sim.py` uses paired ridge residuals.
+- Training window (2026-12-20): last 3/5/8/12 seasons instead of 2006+ is *worse* or equal for every model
+  (moneyline z +3.5/+2.4/+1.3/+0.2; totals MSE z +4.2/+3.6/+0.9/0.0); league recent-scoring feature for totals
+  z +1.0. The models need the long history; keep TRAIN_START.
+- Props on real prices (bet-log, 2026 wk 6-14): rebuilt as-of, the model prices DK lines ~50/50 (no pipeline bug),
+  but where it disagrees the book wins: chosen sides claimed ~63%, won ~48%, ROI -10% on 1,244 bets; walk-forward
+  prop trust 0 (gain -1.7 +/- 2.7 x1e-3). The log keeps only the model's preferred side per line, so never read
+  over/under hit rates off it as unbiased. Unders hit ~53% at DK (about break-even at -115): watch, don't build.
 - The market prices QB changes ~fully (lines_move_attribution: 99%), so backup-QB ratings are low value for betting.
 - Bet tracking (`ui/tracker.py`) logs CLV and the inputs prop trust needs (`calibrate.prop_trust`, >=300 props).
   The hosted app writes nothing; `.github/workflows/log-picks.yml` runs `python -m nfl_model log` Wed + Sun and

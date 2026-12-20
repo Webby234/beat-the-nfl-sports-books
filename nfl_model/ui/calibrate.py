@@ -111,7 +111,8 @@ if __name__ == "__main__":
     r = run(); r.round(3).to_csv(REPORT_DIR / "ui_trust.csv", index=False); print(r.round(2).to_string(index=False))
     from . import tracker
     from ..data import load_games, load_skill_games
-    log = tracker.load()
+    log = tracker.load(tracker.LOG_URL)          # the scheduled job's log has the real prop prices
+    log = log if len(log) else tracker.load()
     p = prop_trust(tracker.grade(log, load_games(), load_skill_games())) if len(log) else None
-    print("\nProps:", "not enough settled props in lines/picks_log.csv yet (need %d), so props keep the assumed "
-          "TRUST['prop']" % PROP_MIN_BETS if p is None else pd.Series(p).round(3).to_string())
+    print("\nProps:", "not enough settled props in the pick log yet (need %d), so props keep the assumed "
+          "TRUST['prop']" % PROP_MIN_BETS if p is None else pd.Series({k: v for k, v in p.items() if k != "market"}).astype(float).round(3).to_string())

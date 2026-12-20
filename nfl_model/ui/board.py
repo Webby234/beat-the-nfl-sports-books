@@ -41,9 +41,10 @@ def clean_odds(o, default=-110):
 # How much of the model's disagreement with the sportsbook has held up on past seasons.
 # 1.0 = believe the model fully, 0 = believe the sportsbook. Recompute with: python -m nfl_model.ui.calibrate
 # Checked walk-forward from 2017: blending the moneyline and spread models in did not beat the book's own chance
-# out of sample, so both are 0; totals did. Props have no price history to test against, so they get a cautious
-# assumed value.
-TRUST = {"Moneyline": 0.0, "Spread": 0.0, "Total": 0.56, "prop": 0.50}
+# out of sample, so both are 0; totals did. Props: checked week by week on the scheduled job's logged DraftKings
+# prices (2026 weeks 6-14, 582 out-of-sample props): blending lost to the book (-1.7 +/- 2.7 x1e-3 log loss) and
+# bets on the model's side returned -10%, so 0 (was an assumed 0.5 before there were real prices).
+TRUST = {"Moneyline": 0.0, "Spread": 0.0, "Total": 0.54, "prop": 0.0}
 
 
 def _logit(p):

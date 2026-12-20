@@ -231,9 +231,10 @@ def game_page(g: dict) -> None:
     with props_t:
         frames = {stat: SB.game_players(props.get(stat), g) for stat, _ in PROP_TABS}
         any_book = any(b.get("game_id") == g["game_id"] for b in prop_bets)
-        html(SB.note("Buttons show your sportsbook's line and price when there is one (typed in below, or fetched by the "
-                     "scheduled job), with the board's chance it wins. Without a line, yardage props show the model's fair "
-                     "line and counting props are priced at the nearest line." if any_book else
+        html(SB.note("Buttons show the sportsbook's line and price when there is one (typed in below, or fetched by the "
+                     "scheduled job). On 2026's real prop prices the model's disagreements with the book lost, so the "
+                     "chance shown is the book's own; the projection is the model's. Without a line, yardage props show "
+                     "the model's fair line and counting props are priced at the nearest line." if any_book else
                      "No sportsbook prop lines for this game yet: yardage props show the model's fair line and counting "
                      "props are priced at fair odds. Type your sportsbook's lines below to see the edge."))
         for stat, title in PROP_TABS:
@@ -309,9 +310,8 @@ with home:
         html(R.note(f"<b>Track record.</b> {record}"))
     html(R.note("<b>How to read it.</b> The orange line is how often a bet has to win to break even at that price. "
                 "The dot is how often the model expects it to win. Blue past the line is edge; grey means it falls short."))
-    if not prop_bets:
-        html(R.note("Player props and touchdowns join this list once they have sportsbook lines: fetched by the "
-                    "scheduled job, or typed in on a game's page or the props tabs."))
+    html(R.note("Player props are priced at the sportsbook's own chance (on 2026's real prices the model's prop "
+                "disagreements lost), so they only make this list when your sportsbook's price beats the market."))
     html(R.note("Moneyline underdogs are left off this list. You can still see them on each game's page."))
     html(R.section("Explore the board", "Every tab along the top, in a sentence."))
     html(R.explore([("Games", "Every game like a sportsbook. Tap one for all its markets, props and a simulation."),
